@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valentine?</title>
+  <style>
+    :root{
+      --bg1:#ff5f9e;
+      --bg2:#ff9966;
+      --card: rgba(255,255,255,.14);
+      --stroke: rgba(255,255,255,.25);
+      --text: rgba(255,255,255,.95);
+      --shadow: 0 18px 60px rgba(0,0,0,.25);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      overflow:hidden;
+      background:
+        radial-gradient(1200px 800px at 20% 20%, rgba(255,255,255,.20), transparent 60%),
+        radial-gradient(900px 700px at 80% 30%, rgba(255,255,255,.15), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    /* Subtle sparkle overlay */
+    .grain{
+      pointer-events:none;
+      position:fixed; inset:0;
+      background:
+        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.35), transparent 60%),
+        radial-gradient(2px 2px at 80% 30%, rgba(255,255,255,.28), transparent 60%),
+        radial-gradient(2px 2px at 30% 70%, rgba(255,255,255,.22), transparent 60%),
+        radial-gradient(2px 2px at 60% 85%, rgba(255,255,255,.25), transparent 60%);
+      opacity:.5;
+      mix-blend-mode: overlay;
+      filter: blur(.2px);
+    }
+
+    /* Center card */
+    .wrap{
+      position:relative;
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+      z-index:2;
+    }
+
+    .card{
+      width:min(720px, 95vw);
+      border-radius:28px;
+      background: var(--card);
+      border:1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding:28px 24px;
+      text-align:center;
+      position:relative;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size: clamp(22px, 3.2vw, 34px);
+      letter-spacing: .2px;
+      line-height:1.2;
+      text-shadow: 0 8px 26px rgba(0,0,0,.25);
+    }
+
+    p.sub{
+      margin:0 0 18px;
+      opacity:.92;
+      font-size: clamp(14px, 2vw, 16px);
+    }
+
+    .btnRow{
+      position:relative;
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+      padding: 10px 0 6px;
+      min-height: 84px; /* space for evasive button */
+    }
+
+    button{
+      border:0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor:pointer;
+      color: rgba(255,255,255,.97);
+      transition: transform .12s ease, filter .2s ease, box-shadow .2s ease;
+      box-shadow: 0 10px 26px rgba(0,0,0,.22);
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active{ transform: translateY(1px) scale(.99); }
+
+    #yesBtn{
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+    #yesBtn:hover{ filter: brightness(1.05); }
+
+    #noBtn{
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      position:absolute;
+      left: 55%;
+      top: 16px;
+    }
+    #noBtn:hover{ filter: brightness(1.06); }
+
+    .msg{
+      margin-top: 14px;
+      font-size: clamp(16px, 2.4vw, 20px);
+      font-weight: 800;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+    .msg.show{
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Heart balloon */
+    .balloon{
+      position:fixed;
+      width: 56px;
+      height: 56px;
+      z-index:1;
+      pointer-events:none;
+      filter: drop-shadow(0 14px 16px rgba(0,0,0,.22));
+      animation: floaty 3.2s ease-in-out infinite;
+      opacity:.95;
+    }
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0); }
+      50%{ transform: translateY(-10px); }
+    }
+    .balloon::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.85), rgba(255,255,255,0) 35%),
+                  linear-gradient(135deg, #ff2d55, #ff7aa6);
+      clip-path: path("M28 52C28 52 4 37 4 20C4 11 11 4 20 4C25 4 28 7 28 7C28 7 31 4 36 4C45 4 52 11 52 20C52 37 28 52 28 52Z");
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 14px;
+    }
+    .balloon::after{
+      content:"";
+      position:absolute;
+      left: 50%;
+      top: 52px;
+      width: 2px;
+      height: 48px;
+      background: rgba(255,255,255,.55);
+      transform: translateX(-50%);
+      border-radius: 2px;
+      opacity:.9;
+    }
+
+    /* Floating hearts background */
+    .heartsLayer{
+      position:fixed;
+      inset:0;
+      overflow:hidden;
+      pointer-events:none;
+      z-index:0;
+    }
+    .heart{
+      position:absolute;
+      width: 18px;
+      height: 18px;
+      opacity:.65;
+      transform: translateY(110vh) rotate(0deg);
+      animation: drift linear forwards;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.12));
+    }
+    .heart::before, .heart::after{
+      content:"";
+      position:absolute;
+      width: 10px;
+      height: 16px;
+      background: currentColor;
+      border-radius: 10px 10px 0 0;
+      left: 9px;
+      top: 2px;
+      transform: rotate(-45deg);
+      transform-origin: 0 100%;
+    }
+    .heart::after{
+      left: 0px;
+      transform: rotate(45deg);
+      transform-origin: 100% 100%;
+    }
+    @keyframes drift{
+      to{
+        transform: translateY(-130vh) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* Confetti canvas */
+    #confetti{
+      position:fixed;
+      inset:0;
+      z-index:5;
+      pointer-events:none;
+      display:none;
+    }
+
+    /* Small footer note (optional) */
+    .tiny{
+      margin-top:10px;
+      font-size: 12px;
+      opacity:.75;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="heartsLayer" id="heartsLayer"></div>
+  <div class="grain"></div>
+
+  <div class="balloon" id="balloon" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <section class="card" id="card">
+      <h1>Mrs Ridhiya Shaji, Will you be my Valentine?</h1>
+      <p class="sub">Choose wisely 😄</p>
+
+      <div class="btnRow" id="btnRow">
+        <button id="yesBtn" type="button">Yes 💘</button>
+        <button id="noBtn" type="button">No 🙅‍♀️</button>
+      </div>
+
+      <div class="msg" id="msg">You never had an option, you’re my Valentine forever.</div>
+      <div class="tiny" id="tinyNote"></div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Helpers ----------
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+    const rand = (min, max) => Math.random() * (max - min) + min;
+
+    // ---------- Background floating hearts ----------
+    const heartsLayer = document.getElementById('heartsLayer');
+    let heartsIntensity = 1; // increases after "Yes"
+
+    function spawnHeart(){
+      const h = document.createElement('div');
+      h.className = 'heart';
+
+      // red or white hearts
+      const isWhite = Math.random() < 0.45;
+      h.style.color = isWhite ? 'rgba(255,255,255,.95)' : 'rgba(255,45,85,.92)';
+
+      const size = rand(10, 26);
+      h.style.width = size + 'px';
+      h.style.height = size + 'px';
+
+      const left = rand(-5, 105);
+      h.style.left = left + 'vw';
+
+      const dur = rand(6, 13) / heartsIntensity;
+      h.style.animationDuration = dur + 's';
+
+      const delay = rand(0, 1.5);
+      h.style.animationDelay = delay + 's';
+
+      const rot = `${Math.floor(rand(-220, 220))}deg`;
+      h.style.setProperty('--rot', rot);
+
+      heartsLayer.appendChild(h);
+      const lifetime = (dur + delay) * 1000 + 200;
+      setTimeout(() => h.remove(), lifetime);
+    }
+
+    // steady heart spawns
+    setInterval(() => {
+      const count = Math.ceil(2 * heartsIntensity);
+      for(let i=0;i<count;i++) spawnHeart();
+    }, 350);
+
+    // ---------- Heart balloon moving around ----------
+    const balloon = document.getElementById('balloon');
+    let bx = rand(10, 90), by = rand(10, 80);
+    let bvx = rand(0.45, 1.15) * (Math.random() < 0.5 ? -1 : 1);
+    let bvy = rand(0.35, 0.95) * (Math.random() < 0.5 ? -1 : 1);
+
+    function moveBalloon(){
+      const w = window.innerWidth, h = window.innerHeight;
+      bx += bvx; by += bvy;
+
+      // bounce
+      if(bx < 4){ bx = 4; bvx *= -1; }
+      if(bx > w - 60){ bx = w - 60; bvx *= -1; }
+      if(by < 4){ by = 4; bvy *= -1; }
+      if(by > h - 120){ by = h - 120; bvy *= -1; }
+
+      balloon.style.left = bx + 'px';
+      balloon.style.top  = by + 'px';
+      requestAnimationFrame(moveBalloon);
+    }
+    moveBalloon();
+
+    // ---------- No button "runs away" ----------
+    const noBtn = document.getElementById('noBtn');
+    const btnRow = document.getElementById('btnRow');
+
+    function repositionNo(){
+      const rowRect = btnRow.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // keep it inside btnRow bounds
+      const padding = 6;
+      const maxX = rowRect.width - btnRect.width - padding;
+      const maxY = rowRect.height - btnRect.height - padding;
+
+      const x = rand(padding, Math.max(padding, maxX));
+      const y = rand(padding, Math.max(padding, maxY));
+
+      noBtn.style.left = x + 'px';
+      noBtn.style.top  = y + 'px';
+      noBtn.style.transition = 'transform .12s ease';
+      noBtn.style.transform = 'scale(1.02)';
+      setTimeout(() => (noBtn.style.transform = 'scale(1)'), 120);
+    }
+
+    // Start with a reasonable position
+    requestAnimationFrame(repositionNo);
+
+    // Make it dodge on hover, focus, and attempted clicks/taps
+    ['mouseenter','mousedown','touchstart','focus'].forEach(evt => {
+      noBtn.addEventListener(evt, (e) => {
+        e.preventDefault();
+        repositionNo();
+      }, {passive:false});
+    });
+
+    // ---------- Yes button success: message + confetti + more hearts ----------
+    const yesBtn = document.getElementById('yesBtn');
+    const msg = document.getElementById('msg');
+    const confettiCanvas = document.getElementById('confetti');
+    const tinyNote = document.getElementById('tinyNote');
+
+    let confettiRunning = false;
+    let confettiPieces = [];
+    let confettiRAF = null;
+
+    function resizeConfetti(){
+      confettiCanvas.width = window.innerWidth * devicePixelRatio;
+      confettiCanvas.height = window.innerHeight * devicePixelRatio;
+      const ctx = confettiCanvas.getContext('2d');
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function startConfetti(){
+      if(confettiRunning) return;
+      confettiRunning = true;
+      confettiCanvas.style.display = 'block';
+      const ctx = confettiCanvas.getContext('2d');
+
+      const colors = [
+        '#ffffff', '#ff2d55', '#ff4d6d', '#ffd1dc',
+        '#ffb3c1', '#ffe5ec', '#ff8fab'
+      ];
+
+      const W = () => window.innerWidth;
+      const H = () => window.innerHeight;
+
+      // create a lot of pieces
+      confettiPieces = Array.from({length: 260}, () => ({
+        x: rand(0, W()),
+        y: rand(-H(), 0),
+        r: rand(3, 8),
+        w: rand(6, 12),
+        h: rand(8, 16),
+        vx: rand(-1.4, 1.4),
+        vy: rand(2.2, 5.4),
+        rot: rand(0, Math.PI * 2),
+        vr: rand(-0.18, 0.18),
+        color: colors[Math.floor(rand(0, colors.length))]
+      }));
+
+      function drawHeartShape(x, y, s, color, alpha){
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+        ctx.beginPath();
+        // simple heart path
+        ctx.moveTo(0, -2);
+        ctx.bezierCurveTo(2.6, -5.2, 7.2, -3.4, 7.2, 1.2);
+        ctx.bezierCurveTo(7.2, 6.4, 0, 9.2, 0, 12);
+        ctx.bezierCurveTo(0, 9.2, -7.2, 6.4, -7.2, 1.2);
+        ctx.bezierCurveTo(-7.2, -3.4, -2.6, -5.2, 0, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function frame(){
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        // confetti rectangles + some hearts mixed in
+        for(const p of confettiPieces){
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+
+          if(p.y > H() + 30){
+            p.y = rand(-60, -10);
+            p.x = rand(0, W());
+          }
+
+          // draw rectangle confetti
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = 0.95;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+          ctx.restore();
+
+          // occasional heart confetti
+          if(Math.random() < 0.06){
+            drawHeartShape(p.x + rand(-6, 6), p.y + rand(-6, 6), rand(0.7, 1.1), p.color, 0.9);
+          }
+        }
+
+        confettiRAF = requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    function stopConfetti(){
+      confettiRunning = false;
+      if(confettiRAF) cancelAnimationFrame(confettiRAF);
+      confettiCanvas.style.display = 'none';
+    }
+
+    yesBtn.addEventListener('click', () => {
+      // lock in
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      noBtn.style.opacity = 0;
+      noBtn.style.pointerEvents = 'none';
+
+      msg.classList.add('show');
+      tinyNote.textContent = "💖";
+
+      // more background hearts
+      heartsIntensity = 2.6;
+
+      // confetti on
+      startConfetti();
+
+      // Optional: keep balloon a bit more energetic after Yes
+      bvx *= 1.35;
+      bvy *= 1.35;
+
+      // Keep confetti running; if you want it to stop after a while, uncomment:
+      // setTimeout(stopConfetti, 9000);
+    });
+  </script>
+</body>
+</html>
